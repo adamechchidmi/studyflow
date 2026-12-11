@@ -136,7 +136,72 @@ def reviser():
 
     conn.close()
     print("✅ Session terminée.")
+def planning():
+    conn = connect()
+    modules = conn.execute(
+        "SELECT id, nom, date_examen, difficulte FROM modules"
+    ).fetchall()
+    dues = dict(
+        conn.execute(
+            "SELECT module_id, COUNT(*) FROM flashcards "
+            "WHERE prochaine_revision <= ? GROUP BY module_id",
+            (date.today().isoformat(),),
+        ).fetchall()
+    )
+    conn.close()
 
+    actifs = []
+    for mid, nom, d, diff in modules:
+        jours = (datetime.strptime(d, "%Y-%m-%d").date() - date.today()).days
+        if jours >= 0:
+            actifs.append((mid, nom, jours, diff))
+
+    if not actifs:
+        print("Aucun examen à venir. Ajoute un module avec une date future.")
+        return
+
+    try:
+        heures = float(input("Combien d'heures peux-tu réviser aujourd'hui ? "))
+        if heures <= 0:
+            raise ValueError
+    except ValueError:
+        print("❌ Entre un nombre positif (exemple : 2 ou 1.5).")
+        return
+
+    minutes_total = int(heures * 60)
+    scores = {m[0]: m[3] / (m[2] + 1) for m in actifs}
+    total = sum(scores.values())
+
+    print(f"\n--- Planning du {date.today().isoformat()} ({minutes_total} min) ---")
+    for mid, nom, jours, diff in sorted(actifs, key=lambda m: scores[m[0]], reverse=True):
+        minutes = round(minutes_total * scores[mid] / total)
+        cartes = dues.get(mid, 0)
+        print(
+            f"📘 {nom} | J-{jours} | difficulté {diff}/5 | "
+            f"{minutes} min | {cartes} carte(s) à réviser"
+        )
+
+
+def statistiques():
+    conn = connect()
+    lignes = conn.execute(
+        "SELECT m.nom, COUNT(f.id), "
+        "SUM(CASE WHEN f.niveau >= 3 THEN 1 ELSE 0 END) "
+        "FROM modules m LEFT JOIN flashcards f ON f.module_id = m.id "
+        "GROUP BY m.id ORDER BY m.nom"
+    ).fetchall()
+    conn.close()
+
+    if not lignes:
+        print("Aucun module pour le moment.")
+        return
+
+    print("\n--- Progression ---")
+    for nom, total, maitrisees in lignes:
+        maitrisees = maitrisees or 0
+        pct = int(100 * maitrisees / total) if total else 0
+        barre = "█" * (pct // 10) + "░" * (10 - pct // 10)
+        print(f"{nom} : {barre} {pct}% ({maitrisees}/{total} cartes maîtrisées)")
 
 def menu():
     init_db()
@@ -147,6 +212,8 @@ def menu():
         print("3. Ajouter une flashcard")
         print("4. Voir les flashcards")
         print("5. Réviser")
+        print("6. Planning du jour")
+        print("7. Statistiques")
         print("0. Quitter")
         choix = input("Choix : ").strip()
         if choix == "1":
@@ -159,6 +226,10 @@ def menu():
             lister_flashcards()
         elif choix == "5":
             reviser()
+        elif choix == "6":
+            planning()
+        elif choix == "7":
+            statistiques()
         elif choix == "0":
             print("À bientôt 👋")
             break
