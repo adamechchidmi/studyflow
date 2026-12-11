@@ -2,7 +2,7 @@ import sqlite3
 from datetime import date, datetime
 from database import init_db
 
-DB = "prepmaster.db"
+DB = "studyflow.db"
 
 
 def connect():
@@ -141,7 +141,7 @@ def reviser():
 def menu():
     init_db()
     while True:
-        print("\n=== PrepMaster ===")
+        print("\n=== StudyFlow ===")
         print("1. Ajouter un module")
         print("2. Voir les modules")
         print("3. Ajouter une flashcard")
