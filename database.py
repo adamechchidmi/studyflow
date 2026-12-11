@@ -1,7 +1,7 @@
 import sqlite3
 
 def init_db():
-    conn = sqlite3.connect("prepmaster.db")
+    conn = sqlite3.connect("studyflow.db")
     c = conn.cursor()
     c.execute("""CREATE TABLE IF NOT EXISTS modules (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
