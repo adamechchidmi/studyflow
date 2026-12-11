@@ -48,6 +48,10 @@ Python 3, SQLite
 
 \- Statistiques de progression
 
+\- Planning de révision automatique (priorité selon difficulté et proximité de l'examen)
+
+\- Statistiques de progression par module
+
 
 
 \## Auteur
