@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Révision</h1>
+{% if carte %}
+<p class="muted">{{ restantes }} carte(s) à réviser aujourd'hui</p>
+<div class="flash">
+  <div class="tag">{{ carte.nom }}</div>
+  <div class="q">{{ carte.question }}</div>
+  <div class="a" id="ans">{{ carte.reponse }}</div>
+  <div class="row">
+    <button type="button" id="show" style="background:var(--mark);color:var(--ink)">Voir la réponse</button>
+    <form method="post" class="row" id="verdict" style="display:none">
+      <input type="hidden" name="id" value="{{ carte.id }}">
+      <button class="ok" name="reponse" value="oui">Je savais</button>
+      <button class="ko" name="reponse" value="non">À revoir</button>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('show').addEventListener('click', function () {
+  document.getElementById('ans').style.display = 'block';
+  document.getElementById('verdict').style.display = 'flex';
+  this.style.display = 'none';
+});
+</script>
+{% else %}
+<div class="card">
+  <h2>Tout est révisé pour aujourd'hui</h2>
+  <p class="muted">Reviens demain : tes prochaines cartes arrivent selon l'intervalle de répétition.</p>
+</div>
+{% endif %}
+{% endblock %}

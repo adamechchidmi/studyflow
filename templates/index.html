@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Ta journée de révision</h1>
+<form method="get" class="row" style="margin-bottom:20px">
+  <label class="muted" for="h">Temps disponible (heures)</label>
+  <input id="h" type="number" name="heures" step="0.5" min="0.5" value="{{ heures }}" style="width:90px">
+  <button type="submit">Recalculer</button>
+</form>
+
+{% if planning %}
+<div class="card">
+  <div class="muted">{{ (heures * 60)|round|int }} min réparties selon la difficulté et la date d'examen</div>
+  <div class="day">
+    {% for p in planning %}
+      <div class="seg c{{ loop.index0 % 5 }}" data-flex="{{ [p.minutes, 1]|max }}" title="{{ p.nom }}"></div>
+      <span>{{ p.nom }}</span><small>{{ p.minutes }} min</small>
+    </div>
+    {% endfor %}
+  </div>
+  <table>
+    <tr><th>Module</th><th>Examen</th><th>Difficulté</th><th>Temps</th><th>Cartes dues</th></tr>
+    {% for p in planning %}
+    <tr>
+      <td><span class="dot c{{ loop.index0 % 5 }}"></span>{{ p.nom }}</td>
+      <td>dans {{ p.jours }} j</td>
+      <td>{{ p.difficulte }}/5</td>
+      <td><strong>{{ p.minutes }} min</strong></td>
+      <td>{{ p.cartes }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <h2>Aucun examen à venir</h2>
+  <p class="muted">Ajoute ton premier module avec sa date d'examen pour générer ton planning.</p>
+  <a href="{{ url_for('modules') }}"><button type="button">Ajouter un module</button></a>
+</div>
+{% endif %}
+{% endblock %}

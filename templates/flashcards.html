@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Ajouter une flashcard</h2>
+  {% if modules %}
+  <form method="post">
+    <div class="row">
+      <select name="module_id">
+        {% for m in modules %}<option value="{{ m.id }}">{{ m.nom }}</option>{% endfor %}
+      </select>
+      <input name="question" placeholder="Question" required style="flex:1">
+      <input name="reponse" placeholder="Réponse" required style="flex:1">
+      <button type="submit">Ajouter</button>
+    </div>
+  </form>
+  {% else %}<p class="muted">Ajoute d'abord un module.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Mes flashcards</h2>
+  {% if cartes %}
+  <table>
+    <tr><th>Module</th><th>Question</th><th>Réponse</th><th>Niveau</th></tr>
+    {% for c in cartes %}
+    <tr><td>{{ c.nom }}</td><td>{{ c.question }}</td><td>{{ c.reponse }}</td><td>{{ c.niveau }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Aucune flashcard pour le moment.</p>{% endif %}
+</div>
+{% endblock %}

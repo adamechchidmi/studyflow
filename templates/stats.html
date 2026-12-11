@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Progression</h1>
+  {% for s in stats %}
+  <p><strong>{{ s.nom }}</strong> <span class="muted">{{ s.maitrisees }}/{{ s.total }} cartes maîtrisées ({{ s.pct }}%)</span></p>
+  <progress value="{{ s.pct }}" max="100" style="width:100%"></progress>
+  <br>
+  {% else %}
+  <p class="muted">Aucun module pour le moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}
